@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker de Communication | Lidy Williams Coaching</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --red: #E21D1B;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            background: rgba(0,0,0,0.6);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            margin-bottom: 30px;
+        }
+        
+        .logo-img {
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: var(--gold);
+            font-size: 2rem;
+            margin: 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1em;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(212,175,55,0.3);
+        }
+        
+        .card h2 {
+            color: var(--gold);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        
+        /* CALENDRIER */
+        .calendar-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 15px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-title {
+            font-size: 1.5em;
+            color: #D4AF37;
+        }
+        
+        .nav-btn {
+            background: #D4AF37;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .calendar-days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .day-header {
+            text-align: center;
+            font-weight: bold;
+            color: #D4AF37;
+            padding: 10px;
+        }
+        
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #3a3a3a;
+            border: 2px solid #4a4a4a;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+        }
+        
+        .calendar-day:hover {
+            background: #4a4a4a;
+            border-color: #D4AF37;
+        }
+        
+        .calendar-day.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+        
+        .calendar-day.today {
+            border-color: #E21D1B;
+            border-width: 3px;
+        }
+        
+        .calendar-day.selected {
+            background: #D4AF37;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .selected-date {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #3a3a3a;
+            border-radius: 10px;
+            font-size: 1.2em;
+            color: #D4AF37;
+        }
+        
+        /* Ajustements pour intégration */
+        .calendar-container {
+            background: transparent;
+            padding: 0;
+        }
+        
+        .practices {
+            margin-top: 30px;
+        }
+        
+        .practice-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .practice-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .practice-item label {
+            cursor: pointer;
+            font-size: 1.1em;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { padding: 15px; }
+            .container { max-width: 100%; }
+            
+            .header h1 { font-size: 1.8rem; }
+            .subtitle { font-size: 0.9rem; }
+            .logo-img { max-width: 300px !important; }
+            
+            .card { padding: 20px; }
+            .card h2 { font-size: 1.3rem; }
+            
+            .calendar-day { 
+                height: 50px; 
+                font-size: 0.85rem; 
+            }
+            
+            .practice-item { 
+                padding: 12px; 
+                font-size: 0.85rem; 
+            }
+            
+            .practice-item label { font-size: 0.85rem; }
+            
+            #streakDisplay { font-size: 2.5rem !important; }
+            #levelDisplay { font-size: 1rem !important; }
+            
+            /* Charts responsive */
+            canvas { max-height: 250px !important; }
+            
+            /* Disclaimers responsive */
+            div[onclick*="toggleDisclaimer"] {
+                padding: 15px 20px !important;
+                font-size: 0.95rem !important;
+            }
+            
+            /* Footer responsive */
+            footer { padding: 40px 15px 30px !important; }
+            footer p:first-of-type { font-size: 2.2rem !important; }
+            footer p:nth-of-type(2) { font-size: 1.4rem !important; }
+            footer div[style*="display: flex"] { 
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            
+            .header h1 { font-size: 1.5rem; }
+            .subtitle { font-size: 0.8rem; }
+            .logo-img { max-width: 250px !important; }
+            
+            .card { 
+                padding: 15px; 
+                border-radius: 10px; 
+            }
+            .card h2 { font-size: 1.1rem; }
+            
+            .calendar-day { 
+                height: 45px; 
+                font-size: 0.75rem; 
+                padding: 5px 2px;
+            }
+            
+            .practice-item { 
+                padding: 10px; 
+                font-size: 0.8rem; 
+            }
+            
+            .practice-item label { font-size: 0.8rem; }
+            
+            #streakDisplay { font-size: 2rem !important; }
+            #levelDisplay { font-size: 0.9rem !important; }
+            
+            button { 
+                padding: 8px 16px !important; 
+                font-size: 0.85rem !important; 
+            }
+            
+            /* Charts très petits écrans */
+            canvas { max-height: 200px !important; }
+            
+            /* Disclaimers très petits écrans */
+            div[onclick*="toggleDisclaimer"] {
+                padding: 12px 15px !important;
+                font-size: 0.9rem !important;
+            }
+            
+            /* Footer très petits écrans */
+            footer { padding: 30px 10px 20px !important; }
+            footer p:first-of-type { font-size: 1.8rem !important; }
+            footer p:nth-of-type(2) { font-size: 1.2rem !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAFhAsMDASIAAhEBAxEB/8QAHQABAAIBBQEAAAAAAAAAAAAAAAYHCAECAwQFCf/EAF4QAAEDAwEDBgkHBggKCAUFAAEAAgMEBREGBxIhCBMxQVFxFCI2N2GBkbGyMnN0obPB0RUWI0JygjNSYnWSk9LhFyQ0OENTVVaU8BglZYOiwuLxKDVERlRFV2SVw//EABwBAQACAwEBAQAAAAAAAAAAAAAEBQIDBgEIB//EAEMRAAIBAgIFCAgEBAUEAwAAAAABAgMEBRESITFRcQYTMjNBYXKxFCI1gZGhwdEHUrLwFTSS4RYjQlOCF2Ki8UNEwv/aAAwDAQACEQMRAD8AwyREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREARWJpDRdpu1hgrql9UJZM5DHgDge5ev/AIOrD/rK3+tH4KBPEqEJOL2o6215FYnc0Y1oKOUkmte/XuKkRWPqnRNotlgq66nkqTLC0Foc8EdIHHgq4Ui3uIV46UNhTYthFxhVZUbjLNrPU89WtfQIiLeVYREQBERAERexo220931FT0FUZBDIHl24cO4NJ4exYzkoRcnsRut6E7itGjDbJpLi9R46K2v8HVh/1tb/AFg/BDs5sXVLWf1g/BV/8Vt+867/AAFi26P9X9ipUXsayttPaNQT0FKXmKMNwXnJ4tB+9eOrCE1OKktjOSubedtWnRnti2nxWoIik+zm0UN5vM9NXsc+NlOXgB2OO80feV5VqKnBzlsRssbOpe3ELenlpSeSz2EYRXJ+YenP/wAaX+tKfmJpz/8AGl/rSq7+LUNz+B13/T/FN8fi/sU2is24WfQlBWSUdWXRzR43mmbtAI6+whdaSm2ds4uldx6N2Un3ZW9Xqks1CWXAq6nJmdObhO4pJrU/X/sV2isI0+zoNDjLJg9jzn2LfFQ7PKjxGVj4ye1xB+sFe+mLthL4GK5OTbyjcUn/AM/7FdIrOZoTT9dG4266Pd6Q4PI9QXlXHZzcYWudR1MVQB0NI3SfavI39BvJvJ957X5J4pShpxp6cd8Wn5ayDIu7c7VcLa/craWSLsJHA+tdJTE01mjnqlOdOTjNZNdjCIi9MAiIgCL2NIWuK8XyKgme5jHtcct6sDKl1bs0IaTSXHLuoPbwwo9W6pUpKM3ky4scAv7+g69tT0op5bVt27CuUXo3yy3CzT81WwloPyXji13rXnLfGSks0VdWlOjN06iaa2p7QiIvTWEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQF0bNvJCk73e9SNRzZt5IUn73vUjXHXXXT4s+jMC9mUPBHyR4O0DyQuH7A+IKkld20DyPuPzY+IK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oDlgBLZSBkBmTx6OISs4Vcw3Q3x3cAMAcehaQOa1+H53HcHY9/q6fUtZWPL/AJJLiMnrz6UBxLkpt3n2B7zGwnde4DJDTwJx18MrjXJEC1x3vE6snqQCY7xaS4uO7g5PZwH1ALjW+d/OSlwzjgBnpwBgfUFtaN5wAxxPWgORhaIiT0jo7z/yStsZHFrug+hbuddHK18TnMc3oc04IW6WpmqJWvqpppscMveSQPQSgOFzS1xaekHBWi5ahpBBcGgjxTgjpHD/AJ7eK4kByTkl5G8XAcATx4DgPqXGuV7+caOJ3sAEd3AfUuMgjGQRnoQGiLUAlayMLCAenGcdiA2rmw3cY6Rp3M4yDgngOH/PauFdib/IYfnH/CxAM0n+rm/rR/ZW9vOOpXjeLWth4cPlDnB95+pdRd9o/wAQcf8A+N//ALIDoLsW/wDh3fMy/ZuXXXYt/wDDu+Zl+zcgOKX5Q/ZHuC2LfL8ofsj3BbEBzO/yVp4dI7/1kBD4yMD04HQer2/89S3O/wAi9bf/ADrgacHKA79o4TxgjiKqLp/eXnr0bc5vhNO3HjOqIz6CASM/WvOQG6LBkaDjGR0rdUDEg4Y8Vp9oBWwcCCuWRpfu7oLieDf5SA4mjJAK7Qpoj0OqT/3H966pBBwRgrcxrs73RjiEBuqIhHzZa4ua9u8CRg9JH3LiW+Z284AHIaMD3+8lbEAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREBuY9zMgHgeBHUV2I6ljQ4FkrcnIEcu60eogrqogN7n5butaGjt6ytiIgC3tkIaWkBzew9S2IgO06paYdzE+9jHGbh7MLgkeXE4AY0nO6M4HtWxEAWrSQchaIgNXnecTgD0BaIiA5HyuczdIaBwzgdOBge9caIgNWuLXZacFc8NQxnSyRowAeak3c+k5BXXRAc0k5c9zmtOXY8Z53nD1rhPE5KIgC3vkLmNbgAN6MZ7B+C2IgC5xUvFMYN1mC3d3uOcb29j2rgRAFq1xacg4OCFoiA1e7ednAHoC0REBvMhMYjwMD+/8VsREByQzGNzXBrXFpyM5+5caIgC3xyFh4AEdYPQtiIDuMrGNHyJmYOWiObDW9wIJ+tcE03OdDGt7TxJce0k/cuJEAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf/2Q==" alt="Lidy Williams Coaching" class="logo-img" style="max-width: 400px; height: auto; margin: 0 auto; display: block;">
+            <h1>Tracker de Communication</h1>
+            <p class="subtitle">Suivez vos interactions + Défi 30 jours</p>
+        </div>
+        
+        <!-- INSTRUCTIONS -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(212,175,55,0.1) 0%, rgba(212,175,55,0.05) 100%); border: 2px solid rgba(212,175,55,0.3);">
+            <h2>📖 Comment utiliser ce tracker</h2>
+            <div style="line-height: 1.8; color: rgba(255,255,255,0.85);">
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--gold);">1. Sélectionnez une date</strong> dans le calendrier ci-dessous.<br>
+                    Le jour sélectionné s'affichera en doré.
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--gold);">2. Cochez les pratiques</strong> que vous avez réalisées ce jour-là.<br>
+                    Il y a <strong>21 pratiques réparties en 3 catégories</strong> : Communication (7), Conflits (7), Intimité (7).
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--gold);">3. Suivez votre progression</strong> via les graphiques et badges.<br>
+                    Chaque jour où vous pratiquez compte dans votre streak! 🔥
+                </p>
+                <p style="margin-bottom: 0; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; border-left: 4px solid var(--gold);">
+                    💡 <strong>Astuce :</strong> Vous n'avez PAS besoin de tout cocher! Choisissez les pratiques qui correspondent à votre journée. L'important est la régularité, pas la perfection.
+                </p>
+            </div>
+        </div>
+        
+        <!-- CALENDRIER -->
+        <div class="card">
+            <h2>📅 Choisir une Date</h2>
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="nav-btn" onclick="previousMonth()">◀</button>
+                    <div class="calendar-title" id="monthYear"></div>
+                    <button class="nav-btn" onclick="nextMonth()">▶</button>
+                </div>
+                
+                <div class="calendar-days-header">
+                    <div class="day-header">L</div>
+                    <div class="day-header">M</div>
+                    <div class="day-header">M</div>
+                    <div class="day-header">J</div>
+                    <div class="day-header">V</div>
+                    <div class="day-header">S</div>
+                    <div class="day-header">D</div>
+                </div>
+                
+                <div class="calendar-days" id="calendarDays"></div>
+                
+                <div class="selected-date" id="selectedDate">Sélectionnez une date</div>
+            </div>
+        </div>
+        
+        <!-- PRATIQUES -->
+        <div class="card">
+            <h2>✅ Pratiques du Jour</h2>
+            <div class="practices">
+                <h3 style="color: #4CAF50; margin: 20px 0 10px 0; font-size: 1.2em;">📞 Communication</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9em; margin-bottom: 15px; line-height: 1.6;">
+                    Pratiques pour améliorer la qualité de vos échanges et renforcer la connexion émotionnelle.
+                </p>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm1" onchange="savePractice()">
+                    <label for="comm1">Communication authentique <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Exprimer vos pensées/sentiments réels)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm2" onchange="savePractice()">
+                    <label for="comm2">Écoute active <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Écouter sans interrompre ni juger)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm3" onchange="savePractice()">
+                    <label for="comm3">Expression des besoins <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Dire clairement ce dont vous avez besoin)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm4" onchange="savePractice()">
+                    <label for="comm4">Partage émotionnel <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Partager vos émotions du moment)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm5" onchange="savePractice()">
+                    <label for="comm5">Communication non-violente (CNV) <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Observer, Sentir, Besoin, Demande)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm6" onchange="savePractice()">
+                    <label for="comm6">Validation des émotions <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Reconnaître les émotions de l'autre)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="comm7" onchange="savePractice()">
+                    <label for="comm7">Questions ouvertes <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Poser des questions qui invitent au dialogue)</span></label>
+                </div>
+                
+                <h3 style="color: #FFC107; margin: 20px 0 10px 0; font-size: 1.2em;">⚡ Gestion des Conflits</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9em; margin-bottom: 15px; line-height: 1.6;">
+                    Pratiques pour naviguer les désaccords de manière constructive et renforcer votre lien.
+                </p>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict1" onchange="savePractice()">
+                    <label for="conflict1">Gestion des conflits <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Aborder calmement un désaccord)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict2" onchange="savePractice()">
+                    <label for="conflict2">Résolution constructive <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Chercher des solutions ensemble)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict3" onchange="savePractice()">
+                    <label for="conflict3">Pause réflexive <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Prendre du recul avant de réagir)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict4" onchange="savePractice()">
+                    <label for="conflict4">Responsabilité personnelle <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Reconnaître sa part dans le conflit)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict5" onchange="savePractice()">
+                    <label for="conflict5">Compromis gagnant-gagnant <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Trouver une solution qui convient aux deux)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict6" onchange="savePractice()">
+                    <label for="conflict6">Désescalade <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Calmer la tension et l'intensité)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="conflict7" onchange="savePractice()">
+                    <label for="conflict7">Réparation après conflit <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Se reconnecter après un désaccord)</span></label>
+                </div>
+                
+                <h3 style="color: #E21D1B; margin: 20px 0 10px 0; font-size: 1.2em;">❤️ Intimité</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9em; margin-bottom: 15px; line-height: 1.6;">
+                    Pratiques pour nourrir la connexion profonde et l'affection dans votre couple.
+                </p>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy1" onchange="savePractice()">
+                    <label for="intimacy1">Intimité émotionnelle <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Partager vos vulnérabilités/peurs)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy2" onchange="savePractice()">
+                    <label for="intimacy2">Moments de qualité <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Temps ensemble sans distractions)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy3" onchange="savePractice()">
+                    <label for="intimacy3">Affection physique <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Câlins, baisers, toucher affectueux)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy4" onchange="savePractice()">
+                    <label for="intimacy4">Gratitude exprimée <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Remercier votre partenaire)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy5" onchange="savePractice()">
+                    <label for="intimacy5">Compliments sincères <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Faire un vrai compliment)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy6" onchange="savePractice()">
+                    <label for="intimacy6">Temps en tête-à-tête <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Moment intime à deux)</span></label>
+                </div>
+                <div class="practice-item">
+                    <input type="checkbox" id="intimacy7" onchange="savePractice()">
+                    <label for="intimacy7">Soutien mutuel <span style="color: rgba(255,255,255,0.5); font-size: 0.85em;">(Être présent(e) pour l'autre)</span></label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- GRAPHIQUES -->
+        <div class="card">
+            <h2>📊 Vos Graphiques</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px;">
+                    <h3 style="color: var(--gold); text-align: center; margin-bottom: 15px;">Progression</h3>
+                    <canvas id="lineChart" style="max-height: 250px;"></canvas>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px;">
+                    <h3 style="color: var(--gold); text-align: center; margin-bottom: 15px;">Par Catégorie</h3>
+                    <canvas id="barChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BADGES ET PROGRESSION -->
+        <div class="card">
+            <h2>🏆 Votre Progression</h2>
+            <p style="color: rgba(255,255,255,0.7); font-size: 0.9em; margin-bottom: 20px; text-align: center; line-height: 1.6;">
+                Suivez votre régularité! Chaque jour où vous pratiquez compte pour votre streak. 
+                Plus vous pratiquez souvent, plus vous montez de niveau! 🌱→🌿→🌳→🏆
+            </p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <div style="font-size: 3em; font-weight: bold; color: var(--gold);" id="streakDisplay">🔥 0 JOURS</div>
+                <div style="color: rgba(255,255,255,0.7); margin-top: 10px;">Jours de pratique</div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <div style="color: var(--gold); font-size: 1.2em; margin-bottom: 10px; text-align: center;" id="levelDisplay">🌱 Débutant</div>
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; height: 30px; overflow: hidden;">
+                    <div id="levelBar" style="background: linear-gradient(90deg, var(--gold) 0%, #FFD700 100%); height: 100%; width: 0%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; font-size: 0.9em;"></div>
+                </div>
+            </div>
+            
+            <!-- Guide des niveaux -->
+            <div style="margin-top: 25px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 15px; border: 1px solid rgba(212,175,55,0.2);">
+                <h4 style="color: var(--gold); text-align: center; margin-bottom: 15px; font-size: 1.1em;">📊 Niveaux de Progression</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; text-align: center;">
+                    <div>
+                        <div style="font-size: 2em; margin-bottom: 5px;">🌱</div>
+                        <div style="color: var(--gold); font-weight: bold;">Débutant</div>
+                        <div style="color: rgba(255,255,255,0.6); font-size: 0.85em;">0-6 jours</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2em; margin-bottom: 5px;">🌿</div>
+                        <div style="color: var(--gold); font-weight: bold;">Apprenti</div>
+                        <div style="color: rgba(255,255,255,0.6); font-size: 0.85em;">7-13 jours</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2em; margin-bottom: 5px;">🌳</div>
+                        <div style="color: var(--gold); font-weight: bold;">Expert</div>
+                        <div style="color: rgba(255,255,255,0.6); font-size: 0.85em;">14-20 jours</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2em; margin-bottom: 5px;">🏆</div>
+                        <div style="color: var(--gold); font-weight: bold;">Maître</div>
+                        <div style="color: rgba(255,255,255,0.6); font-size: 0.85em;">21+ jours</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BOUTON RESET -->
+        <div style="text-align: center; margin: 40px auto 20px; max-width: 900px; padding: 0 20px;">
+            <button onclick="resetAllData()" style="background: rgba(226, 29, 27, 0.2); color: #E21D1B !important; border: 2px solid #E21D1B; padding: 12px 30px; border-radius: 30px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(226, 29, 27, 0.2);">
+                🔄 Réinitialiser toutes les données
+            </button>
+        </div>
+
+        <!-- DISCLAIMERS EN ACCORDÉON -->
+        <div style="max-width: 900px; width: 100%; margin: 40px auto 30px; padding: 0 20px;">
+            
+            <!-- Bandeau 18+ -->
+            <div style="background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div onclick="toggleDisclaimer(this)" style="background: linear-gradient(135deg, #FFD700 0%, #FFC700 100%); border-left: 5px solid #D4AF37; color: #1a1a1a !important; padding: 18px 25px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease; font-weight: 600; font-size: 1.05rem;">
+                    <span>⚠️ AVERTISSEMENT 18+</span>
+                    <span style="font-size: 1.5rem; transition: transform 0.3s ease; margin-left: auto; color: #1a1a1a !important;">▼</span>
+                </div>
+                <div style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 25px;">
+                    <div style="padding: 25px 0;">
+                        <p style="color: #333 !important; font-size: 1rem; line-height: 1.7; margin: 0; text-align: center;">
+                            <strong>Ce contenu est destiné à un public adulte (18 ans et plus).</strong><br>
+                            En poursuivant, vous confirmez être majeur(e) et consentir à accéder à du contenu pour adultes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer Médical/Thérapeutique -->
+            <div style="background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div onclick="toggleDisclaimer(this)" style="background: linear-gradient(135deg, #FFF9E6 0%, #FFFBF0 100%); border-left: 5px solid #D4AF37; color: #E21D1B !important; padding: 18px 25px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease; font-weight: 600; font-size: 1.05rem;">
+                    <span>⚕️ Information importante</span>
+                    <span style="font-size: 1.5rem; transition: transform 0.3s ease; margin-left: auto; color: #E21D1B !important;">▼</span>
+                </div>
+                <div style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 25px;">
+                    <div style="padding: 25px 0;">
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 10px;"><strong>Lidy Williams Coaching n'est pas un service thérapeutique ou psychologique.</strong></p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 10px;">Je suis coach relationnelle, formée en Communication Non-Violente (CNV) et en approches orientées solutions. <strong>Je ne suis ni thérapeute, ni psychologue, ni professionnelle de la santé mentale.</strong></p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 10px;">Ces outils de communication sont conçus pour vous accompagner dans votre développement personnel et relationnel, mais <strong>ne remplacent en aucun cas un suivi thérapeutique professionnel.</strong></p>
+                        <p style="color: #333 !important; line-height: 1.7; margin: 0;">Si vous ou votre partenaire souffrez de troubles psychologiques, de dépression, d'anxiété sévère ou de tout autre problème de santé mentale, nous recommandons fortement de consulter un professionnel qualifié (psychologue, psychiatre, thérapeute).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer Violence Conjugale -->
+            <div style="background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div onclick="toggleDisclaimer(this)" style="background: linear-gradient(135deg, #FFE5E5 0%, #FFF0F0 100%); border-left: 5px solid #E21D1B; color: #E21D1B !important; padding: 18px 25px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease; font-weight: 600; font-size: 1.05rem;">
+                    <span>⚠️ Avertissement - Violence conjugale</span>
+                    <span style="font-size: 1.5rem; transition: transform 0.3s ease; margin-left: auto; color: #E21D1B !important;">▼</span>
+                </div>
+                <div style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 25px;">
+                    <div style="padding: 25px 0;">
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 10px;"><strong>Ces outils de communication ne sont PAS conçus pour des situations de violence conjugale.</strong></p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 15px;">Si vous êtes victime de violence physique, psychologique, économique ou sexuelle dans votre relation, ces techniques peuvent être <strong>inadaptées voire dangereuses</strong>. La violence conjugale nécessite une intervention spécialisée et un accompagnement par des professionnels formés.</p>
+                        
+                        <div style="background: #fff; padding: 15px; border-radius: 8px; border: 2px solid #E21D1B; margin: 15px 0;">
+                            <p style="color: #E21D1B !important; font-weight: 700; margin-bottom: 10px; font-size: 1.05rem;">🆘 Numéros d'urgence au Québec :</p>
+                            <p style="color: #333 !important; margin: 5px 0; font-weight: 500;">📞 <strong>SOS Violence conjugale :</strong> 1-800-363-9010 (24h/7j)</p>
+                            <p style="color: #333 !important; margin: 5px 0; font-weight: 500;">📞 <strong>Tel-Aide :</strong> 514-935-1101</p>
+                            <p style="color: #333 !important; margin: 5px 0; font-weight: 500;">📞 <strong>Info-Santé :</strong> 811</p>
+                            <p style="color: #333 !important; margin: 5px 0; font-weight: 500;">📞 <strong>Urgence :</strong> 911</p>
+                        </div>
+                        
+                        <p style="color: #333 !important; line-height: 1.7; margin: 0;"><strong>Votre sécurité est prioritaire.</strong> N'hésitez pas à demander de l'aide.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer Confidentialité -->
+            <div style="background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div onclick="toggleDisclaimer(this)" style="background: linear-gradient(135deg, #E8F4FF 0%, #F0F8FF 100%); border-left: 5px solid #4A90E2; color: #2C5282 !important; padding: 18px 25px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease; font-weight: 600; font-size: 1.05rem;">
+                    <span>🔒 Confidentialité et protection de vos données</span>
+                    <span style="font-size: 1.5rem; transition: transform 0.3s ease; margin-left: auto; color: #2C5282 !important;">▼</span>
+                </div>
+                <div style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 25px;">
+                    <div style="padding: 25px 0;">
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 10px;"><strong>Conformément à la Loi 25 (Québec) sur la protection des renseignements personnels :</strong></p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 8px;">• Toutes vos données sont <strong>stockées localement</strong> sur votre appareil uniquement (localStorage de votre navigateur)</p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 8px;">• <strong>Aucune information n'est transmise</strong> à nos serveurs ou à des tiers</p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 8px;">• Vous gardez le <strong>contrôle total</strong> de vos données et pouvez les effacer à tout moment</p>
+                        <p style="color: #333 !important; line-height: 1.7; margin-bottom: 8px;">• <strong>Durée de conservation :</strong> Les données sont conservées jusqu'à ce que vous les supprimiez manuellement ou que vous vidiez le cache de votre navigateur</p>
+                        <p style="color: #333 !important; line-height: 1.7; margin: 0;">• <strong>Important :</strong> Si vous utilisez un appareil partagé, pensez à effacer vos notes après utilisation pour protéger votre vie privée</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer style="text-align: center; padding: 50px 20px 40px; background: linear-gradient(135deg, #8B0000 0%, #DC143C 100%); border-top: 2px solid #D4AF37;">
+            
+            <p style="font-family: 'Great Vibes', cursive; font-size: 3rem; background: linear-gradient(135deg, #F4E4C1 0%, #D4AF37 50%, #E8C963 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">
+                Lidy Williams
+            </p>
+            
+            <p style="font-family: 'Great Vibes', cursive; font-size: 1.8rem; background: linear-gradient(135deg, #F4E4C1 0%, #D4AF37 50%, #E8C963 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px;">
+                « Créer son couple émancipé »
+            </p>
+            
+            <div style="display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; flex-wrap: wrap;">
+                <a href="https://www.lidywilliams-coaching.com/formation/" target="_blank" rel="noopener noreferrer" style="color: rgba(255,255,255,0.85) !important; text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 20px;">Formations</a>
+                <a href="https://www.lidywilliams-coaching.com/coaching/" target="_blank" rel="noopener noreferrer" style="color: rgba(255,255,255,0.85) !important; text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 20px;">Coaching</a>
+                <a href="https://www.lidywilliams-coaching.com/contact/" target="_blank" rel="noopener noreferrer" style="color: rgba(255,255,255,0.85) !important; text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 20px;">Contact</a>
+                <a href="https://www.lidywilliams-coaching.com/a-propos/" target="_blank" rel="noopener noreferrer" style="color: rgba(255,255,255,0.85) !important; text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 20px;">À propos</a>
+            </div>
+            
+            <div style="width: 100px; height: 2px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); margin: 20px auto;"></div>
+            
+            <p style="color: rgba(255,255,255,0.8) !important; font-size: 0.85rem; margin-bottom: 15px;">
+                © 2025 <span style="background: linear-gradient(135deg, #F4E4C1 0%, #D4AF37 50%, #E8C963 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 600;">Lidy Williams Coaching</span> — Tous droits réservés
+            </p>
+            
+            <p style="margin-top: 15px; font-size: 0.85rem; color: #999 !important; max-width: 700px; margin-left: auto; margin-right: auto;">
+                Facebook™, Instagram™, YouTube™ et TikTok™ sont des marques commerciales de Meta Platforms, Inc., Google LLC et ByteDance Ltd. 
+                Ces entreprises ne sont pas affiliées à Lidy Williams Coaching et n'ont pas examiné, approuvé ou endossé ce contenu. 
+                <strong style="color: rgba(255,255,255,0.9) !important;">Les résultats peuvent varier d'une personne à l'autre.</strong>
+            </p>
+            
+            <p style="margin-top: 10px; font-size: 0.75rem; color: #888 !important;">
+                Date effective : 13 février 2025
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        
+        let currentDate = new Date();
+        let selectedDate = new Date();
+        
+        const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                           'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+        
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Titre
+            document.getElementById('monthYear').textContent = monthNames[month] + ' ' + year;
+            
+            // Premier jour du mois
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            
+            // Jour de semaine du premier jour (0=dimanche, ajuster pour lundi=0)
+            let startDay = firstDay.getDay();
+            startDay = startDay === 0 ? 6 : startDay - 1;
+            
+            // Générer HTML
+            let html = '';
+            
+            // Jours vides avant le 1er
+            for (let i = 0; i < startDay; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+            
+            // Les jours du mois
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                let classes = 'calendar-day';
+                
+                // Aujourd'hui
+                if (date.toDateString() === today.toDateString()) {
+                    classes += ' today';
+                }
+                
+                // Sélectionné
+                if (date.toDateString() === selectedDate.toDateString()) {
+                    classes += ' selected';
+                }
+                
+                const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+                html += `<div class="${classes}" onclick="selectDate('${dateStr}')">${day}</div>`;
+            }
+            
+            document.getElementById('calendarDays').innerHTML = html;
+        }
+        
+        function selectDate(dateStr) {
+            const parts = dateStr.split('-');
+            selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('selectedDate').textContent = 
+                '📅 ' + selectedDate.toLocaleDateString('fr-FR', options);
+            
+            renderCalendar();
+        }
+        
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+        
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+        
+        // Initialiser
+        renderCalendar();
+        selectDate(new Date().toISOString().split('T')[0]);
+    
+        
+        // Sauvegarder les pratiques
+        function savePractice() {
+            const dateKey = selectedDate.toISOString().split('T')[0];
+            const data = {
+                comm1: document.getElementById('comm1').checked,
+                comm2: document.getElementById('comm2').checked,
+                comm3: document.getElementById('comm3').checked,
+                comm4: document.getElementById('comm4').checked,
+                comm5: document.getElementById('comm5').checked,
+                comm6: document.getElementById('comm6').checked,
+                comm7: document.getElementById('comm7').checked,
+                conflict1: document.getElementById('conflict1').checked,
+                conflict2: document.getElementById('conflict2').checked,
+                conflict3: document.getElementById('conflict3').checked,
+                conflict4: document.getElementById('conflict4').checked,
+                conflict5: document.getElementById('conflict5').checked,
+                conflict6: document.getElementById('conflict6').checked,
+                conflict7: document.getElementById('conflict7').checked,
+                intimacy1: document.getElementById('intimacy1').checked,
+                intimacy2: document.getElementById('intimacy2').checked,
+                intimacy3: document.getElementById('intimacy3').checked,
+                intimacy4: document.getElementById('intimacy4').checked,
+                intimacy5: document.getElementById('intimacy5').checked,
+                intimacy6: document.getElementById('intimacy6').checked,
+                intimacy7: document.getElementById('intimacy7').checked
+            };
+            localStorage.setItem('practice_' + dateKey, JSON.stringify(data));
+            updateBadges();
+            createCharts(); // Mettre à jour les graphiques
+            console.log('Saved:', dateKey, data);
+        }
+        
+        // Charger les pratiques
+        function loadPractices() {
+            const dateKey = selectedDate.toISOString().split('T')[0];
+            const saved = localStorage.getItem('practice_' + dateKey);
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('comm1').checked = data.comm1 || false;
+                document.getElementById('comm2').checked = data.comm2 || false;
+                document.getElementById('comm3').checked = data.comm3 || false;
+                document.getElementById('comm4').checked = data.comm4 || false;
+                document.getElementById('comm5').checked = data.comm5 || false;
+                document.getElementById('comm6').checked = data.comm6 || false;
+                document.getElementById('comm7').checked = data.comm7 || false;
+                document.getElementById('conflict1').checked = data.conflict1 || false;
+                document.getElementById('conflict2').checked = data.conflict2 || false;
+                document.getElementById('conflict3').checked = data.conflict3 || false;
+                document.getElementById('conflict4').checked = data.conflict4 || false;
+                document.getElementById('conflict5').checked = data.conflict5 || false;
+                document.getElementById('conflict6').checked = data.conflict6 || false;
+                document.getElementById('conflict7').checked = data.conflict7 || false;
+                document.getElementById('intimacy1').checked = data.intimacy1 || false;
+                document.getElementById('intimacy2').checked = data.intimacy2 || false;
+                document.getElementById('intimacy3').checked = data.intimacy3 || false;
+                document.getElementById('intimacy4').checked = data.intimacy4 || false;
+                document.getElementById('intimacy5').checked = data.intimacy5 || false;
+                document.getElementById('intimacy6').checked = data.intimacy6 || false;
+                document.getElementById('intimacy7').checked = data.intimacy7 || false;
+            } else {
+                document.getElementById('comm1').checked = false;
+                document.getElementById('comm2').checked = false;
+                document.getElementById('comm3').checked = false;
+                document.getElementById('comm4').checked = false;
+                document.getElementById('comm5').checked = false;
+                document.getElementById('comm6').checked = false;
+                document.getElementById('comm7').checked = false;
+                document.getElementById('conflict1').checked = false;
+                document.getElementById('conflict2').checked = false;
+                document.getElementById('conflict3').checked = false;
+                document.getElementById('conflict4').checked = false;
+                document.getElementById('conflict5').checked = false;
+                document.getElementById('conflict6').checked = false;
+                document.getElementById('conflict7').checked = false;
+                document.getElementById('intimacy1').checked = false;
+                document.getElementById('intimacy2').checked = false;
+                document.getElementById('intimacy3').checked = false;
+                document.getElementById('intimacy4').checked = false;
+                document.getElementById('intimacy5').checked = false;
+                document.getElementById('intimacy6').checked = false;
+                document.getElementById('intimacy7').checked = false;
+            }
+        }
+        
+        // Surcharger selectDate pour charger les pratiques
+        const originalSelectDate = selectDate;
+        selectDate = function(dateStr) {
+            originalSelectDate(dateStr);
+            loadPractices();
+        };
+        
+        // === GRAPHIQUES ===
+        let lineChartInstance = null;
+        let barChartInstance = null;
+        
+        function calculateChartData() {
+            // Récupérer toutes les pratiques sauvegardées
+            const allPractices = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('practice_')) {
+                    const date = key.replace('practice_', '');
+                    const data = JSON.parse(localStorage.getItem(key));
+                    allPractices.push({ date, data });
+                }
+            }
+            
+            console.log('📊 Nombre de jours avec des pratiques:', allPractices.length);
+            
+            // Trier par date
+            allPractices.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Prendre les 7 derniers jours
+            const last7 = allPractices.slice(-7);
+            
+            // Calculer progression (pourcentage de pratiques complétées)
+            const progressionData = last7.map(p => {
+                const total = 21; // 21 pratiques au total
+                let completed = 0;
+                Object.values(p.data).forEach(val => { if (val) completed++; });
+                return Math.round((completed / total) * 100);
+            });
+            
+            // Labels pour progression (J1, J2, etc.)
+            const progressionLabels = last7.map((_, index) => `J${index + 1}`);
+            
+            // Calculer par catégorie (total de chaque catégorie)
+            let commTotal = 0, conflictTotal = 0, intimacyTotal = 0;
+            allPractices.forEach(p => {
+                Object.keys(p.data).forEach(key => {
+                    if (p.data[key]) {
+                        if (key.startsWith('comm')) commTotal++;
+                        else if (key.startsWith('conflict')) conflictTotal++;
+                        else if (key.startsWith('intimacy')) intimacyTotal++;
+                    }
+                });
+            });
+            
+            console.log('📊 Totaux par catégorie:', { commTotal, conflictTotal, intimacyTotal });
+            
+            return {
+                progression: { labels: progressionLabels, data: progressionData },
+                categories: { data: [commTotal, conflictTotal, intimacyTotal] }
+            };
+        }
+        
+        function createCharts() {
+            if (typeof Chart === 'undefined') {
+                setTimeout(createCharts, 500);
+                return;
+            }
+            
+            const chartData = calculateChartData();
+            
+            // Détruire les anciens graphiques s'ils existent
+            if (lineChartInstance) lineChartInstance.destroy();
+            if (barChartInstance) barChartInstance.destroy();
+            
+            // GRAPHIQUE DE PROGRESSION
+            const ctx1 = document.getElementById('lineChart');
+            if (ctx1) {
+                lineChartInstance = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: chartData.progression.labels.length > 0 ? chartData.progression.labels : ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7'],
+                        datasets: [{
+                            data: chartData.progression.data.length > 0 ? chartData.progression.data : [0, 0, 0, 0, 0, 0, 0],
+                            borderColor: '#D4AF37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, max: 100, ticks: { color: 'rgba(255,255,255,0.6)' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: 'rgba(255,255,255,0.6)' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+            
+            // GRAPHIQUE PAR CATÉGORIE
+            const ctx2 = document.getElementById('barChart');
+            if (ctx2) {
+                barChartInstance = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Communication', 'Conflits', 'Intimité'],
+                        datasets: [{
+                            data: chartData.categories.data,
+                            backgroundColor: ['rgba(76, 175, 80, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(226, 29, 27, 0.7)'],
+                            borderColor: ['#4CAF50', '#FFC107', '#E21D1B'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: 'rgba(255,255,255,0.6)' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#D4AF37', font: { weight: 'bold' } }, grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+        
+        setTimeout(createCharts, 1000);
+        
+        // === RESET TOUTES LES DONNÉES ===
+        function resetAllData() {
+            if (confirm('⚠️ ATTENTION ! Cela va supprimer TOUTES vos données (pratiques, streak). Êtes-vous sûr ?')) {
+                // Supprimer toutes les clés qui commencent par 'practice_'
+                const keysToDelete = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('practice_')) {
+                        keysToDelete.push(key);
+                    }
+                }
+                keysToDelete.forEach(key => localStorage.removeItem(key));
+                
+                // Recharger la page
+                alert('✅ Toutes les données ont été supprimées ! La page va se recharger.');
+                location.reload();
+            }
+        }
+        
+        // Charger au démarrage
+        window.addEventListener('load', function() {
+            // Initialiser les badges et graphiques
+            updateBadges();
+            createCharts();
+        });
+        
+        // === BADGES ET PROGRESSION ===
+        function calculateStreak() {
+            // Compter le nombre TOTAL de jours avec au moins une pratique
+            const dates = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('practice_')) {
+                    dates.push(key.replace('practice_', ''));
+                }
+            }
+            
+            // Retourner le nombre total de jours trackés
+            return dates.length;
+        }
+        
+        function updateBadges() {
+            const streak = calculateStreak();
+            document.getElementById('streakDisplay').textContent = '🔥 ' + streak + ' JOURS';
+            
+            let level = '🌱 Débutant';
+            let percent = 0;
+            
+            if (streak >= 21) {
+                level = '🏆 Maître';
+                percent = 100;
+            } else if (streak >= 14) {
+                level = '🌳 Expert';
+                percent = (streak / 21) * 100;
+            } else if (streak >= 7) {
+                level = '🌿 Apprenti';
+                percent = (streak / 21) * 100;
+            } else {
+                percent = (streak / 21) * 100;
+            }
+            
+            document.getElementById('levelDisplay').textContent = level;
+            document.getElementById('levelBar').style.width = percent + '%';
+            document.getElementById('levelBar').textContent = streak + ' jours';
+        }
+        
+        // === GESTION DES ACCORDÉONS DISCLAIMERS ===
+        function toggleDisclaimer(header) {
+            var accordion = header.parentElement;
+            var content = accordion.querySelector('div[style*="max-height: 0"]');
+            var icon = header.querySelector('span:last-child');
+            var wasActive = accordion.classList.contains("active");
+            
+            // Toggle l'état
+            if (wasActive) {
+                accordion.classList.remove("active");
+                content.style.maxHeight = "0";
+                icon.textContent = "▼";
+            } else {
+                accordion.classList.add("active");
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.textContent = "▲";
+            }
+        }
+    </script>
+</body>
+</html>
